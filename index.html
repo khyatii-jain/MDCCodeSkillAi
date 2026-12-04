@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeSkill AI | Coding Performance</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand"><span class="brand-icon">⌘</span><div><b>CodeSkill AI</b><small>Student assessment</small></div></div>
+    <nav>
+      <a class="nav-link active" href="#overview">▦ &nbsp; Overview</a>
+      <a class="nav-link" href="#practice">⌨ &nbsp; Practice & Submit</a>
+      <a class="nav-link" href="#history">◷ &nbsp; Progress History</a>
+      <a class="nav-link" href="#leaderboard">★ &nbsp; Class Leaderboard</a>
+      <a class="nav-link" href="#instructor">＋ &nbsp; Problem Bank (DB)</a>
+      <a class="nav-link" href="#model">✧ &nbsp; AI Model & DB</a>
+    </nav>
+    <div class="sidebar-note"><span class="dot"></span> AST Guard & Integrity Monitor<small>Safe sandbox + 16 problems + McCabe complexity + anti-cheat telemetry.</small></div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div><p class="eyebrow">LEARNING ANALYTICS</p><h1>Student dashboard</h1><p class="muted">Understand your coding performance and what to improve next.</p></div>
+      <div class="student"><span class="avatar">S</span><div><b id="headerName">Student</b><small>Programming learner</small></div></div>
+    </header>
+
+    <section id="overview" class="section">
+      <div class="section-heading">
+        <div><h2>Performance overview</h2><p class="muted">Your latest learning snapshot</p></div>
+        <label class="name-input">Student name <input id="studentName" value="Student" maxlength="60"></label>
+      </div>
+      <div class="stats">
+        <article class="stat-card"><div class="stat-top"><span>Submissions</span><span class="stat-icon purple">⌘</span></div><strong id="totalSubmissions">0</strong><small>Attempts recorded</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Average score</span><span class="stat-icon blue">↗</span></div><strong><span id="averageScore">0</span><i>/100</i></strong><small>Across your attempts</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Latest skill level</span><span class="stat-icon green">✧</span></div><strong class="skill-text" id="latestSkill">—</strong><small>AI-generated estimate</small></article>
+        <article class="stat-card"><div class="stat-top"><span>Latest test cases</span><span class="stat-icon orange">✓</span></div><strong id="latestTests">—</strong><small>Passed / total</small></article>
+      </div>
+      <div id="nextProblemBanner" class="next-banner hidden"></div>
+      <div class="chart-grid">
+        <article class="panel"><div class="panel-heading"><div><h3>Score progress</h3><p class="muted">Score per submission</p></div><span class="pill">History</span></div><div class="chart-wrap"><canvas id="progressChart"></canvas></div></article>
+        <article class="panel"><div class="panel-heading"><div><h3>Skill snapshot</h3><p class="muted">Latest code features</p></div></div><div class="chart-wrap"><canvas id="skillsChart"></canvas></div></article>
+      </div>
+    </section>
+
+    <section id="practice" class="section">
+      <div class="section-heading">
+        <div><h2>Practice & submit</h2><p class="muted">Use Guided Hints, Timed Mode, Custom Input Comparator, and inspect weak-line photos.</p></div>
+        <div class="timer-bar">
+          <span id="integrityBadge" class="pill">🛡 Integrity: Clean</span>
+          <span id="timerDisplay" class="pill">⏱ 00:00</span>
+          <button id="toggleTimerBtn" class="btn btn-secondary" type="button">Start Timed Challenge</button>
+        </div>
+      </div>
+      <div class="practice-grid">
+        <article class="panel problem-panel">
+          <div class="filter-row">
+            <label for="difficultyFilter">Difficulty filter</label>
+            <select id="difficultyFilter">
+              <option value="All">All Levels (16+)</option>
+              <option value="Beginner">Beginner</option>
+              <option value="Intermediate" selected>Intermediate</option>
+              <option value="Advanced">Advanced</option>
+            </select>
+          </div>
+          <label for="problemSelect" style="margin-top:12px">Choose problem</label>
+          <select id="problemSelect"></select>
+          <div id="problemMetaBadges" class="badge-row"></div>
+          <div id="problemDescription" class="problem-description"></div>
+          <p class="hint" id="inputHint"></p>
+          <div class="btn-group">
+            <button id="loadStarter" class="btn btn-secondary" type="button">Load starter</button>
+            <button id="nextHintBtn" class="btn btn-secondary" type="button">💡 Get Hint (1/3)</button>
+            <button id="toggleSolutionBtn" class="btn btn-secondary" type="button">View solution</button>
+          </div>
+          <div id="hintsBox" class="hints-box hidden"></div>
+          <div id="problemSolutionBox" class="solution-box hidden"></div>
+        </article>
+
+        <article class="panel editor-panel">
+          <div class="editor-head"><span><span class="live-dot"></span> Python 3 editor (AST Security, Similarity & Integrity Guard)</span><span class="pill">stdin / stdout</span></div>
+          <textarea id="codeEditor" spellcheck="false" aria-label="Python code editor" placeholder="Write your Python solution here..."></textarea>
+
+          <div class="custom-stdin-box">
+            <div class="custom-stdin-head">
+              <label for="customStdin"><b>Custom Input Scratchpad & Reference Oracle</b></label>
+              <div class="btn-group">
+                <button id="runCustomBtn" class="btn btn-secondary" type="button">▶ Run My Code</button>
+                <button id="runRefBtn" class="btn btn-secondary" type="button">✓ Expected Output</button>
+              </div>
+            </div>
+            <div class="custom-io-grid">
+              <textarea id="customStdin" rows="3" placeholder="Enter custom stdin here (e.g. 2 7 11 15&#10;9)"></textarea>
+              <pre id="customOutput" class="custom-output">Click "Run My Code" or "Expected Output" to compare results on custom edge cases.</pre>
+            </div>
+          </div>
+
+          <div class="editor-footer">
+            <span>Tracks McCabe complexity, AST similarity & exam focus</span>
+            <button id="submitCode" class="btn btn-primary">Analyse & Grade ↗</button>
+          </div>
+        </article>
+      </div>
+      <div id="resultArea" class="result-area hidden"></div>
+    </section>
+
+    <section id="history" class="section">
+      <div class="section-heading"><div><h2>Progress history</h2><p class="muted">Inspect side-by-side code diffs or download visual PNG report cards.</p></div><button id="refreshButton" class="btn btn-secondary">Refresh</button></div>
+      <article class="panel table-panel"><div class="table-scroll"><table><thead><tr><th>Problem</th><th>Score</th><th>Skill</th><th>Tests</th><th>Integrity</th><th>Date</th><th>Actions</th></tr></thead><tbody id="historyRows"><tr><td colspan="7" class="empty">No submissions yet. Try a practice problem above.</td></tr></tbody></table></div></article>
+    </section>
+
+    <section id="leaderboard" class="section">
+      <div class="section-heading"><div><h2>Class Leaderboard & Problem Analytics</h2><p class="muted">Live rankings and per-problem pass rates aggregated from SQLite.</p></div><button id="refreshClassBtn" class="btn btn-secondary" type="button">Refresh Analytics</button></div>
+      <div class="chart-grid">
+        <article class="panel table-panel">
+          <div style="padding:16px 19px 8px"><h3>Student Leaderboard</h3><p class="muted">Ranked by average score & problems solved</p></div>
+          <div class="table-scroll"><table><thead><tr><th>Rank</th><th>Student</th><th>Solved</th><th>Avg Score</th><th>Attempts</th></tr></thead><tbody id="leaderboardRows"><tr><td colspan="5" class="empty">Loading…</td></tr></tbody></table></div>
+        </article>
+        <article class="panel table-panel">
+          <div style="padding:16px 19px 8px"><h3>Problem Difficulty & Pass Rates</h3><p class="muted">Identify which topics need class review</p></div>
+          <div class="table-scroll"><table><thead><tr><th>Problem</th><th>Tier</th><th>Avg Pass</th><th>Attempts</th></tr></thead><tbody id="problemStatsRows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody></table></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="instructor" class="section">
+      <div class="section-heading"><div><h2>Instructor Problem Bank (SQLite)</h2><p class="muted">Add new coding problems and test cases directly into <code>data/codeskill.db</code>.</p></div></div>
+      <article class="panel">
+        <form id="addProblemForm" class="instructor-form">
+          <div class="form-grid-3">
+            <label>Problem Title <input id="newProbTitle" required placeholder="e.g., Reverse Words in a Sentence"></label>
+            <label>Difficulty
+              <select id="newProbDiff">
+                <option value="Beginner">Beginner</option>
+                <option value="Intermediate" selected>Intermediate</option>
+                <option value="Advanced">Advanced</option>
+              </select>
+            </label>
+            <label>Topic <input id="newProbTopic" required placeholder="e.g., Strings"></label>
+          </div>
+          <label>Description <textarea id="newProbDesc" rows="2" required placeholder="Explain the input format and expected output..."></textarea></label>
+          <div class="form-grid-2">
+            <label>Starter Code <textarea id="newProbStarter" rows="3">s = input().strip()&#10;# Write your solution&#10;</textarea></label>
+            <label>Reference Solution <textarea id="newProbSolution" rows="3" required placeholder="def solve():&#10;    ..."></textarea></label>
+          </div>
+          <div class="form-grid-3">
+            <label>Test 1 Input <input id="t1In" required placeholder="hello world"></label>
+            <label>Test 1 Expected Output <input id="t1Out" required placeholder="world hello"></label>
+            <label>Complexity Explanation <input id="newProbExp" value="Runs in O(n) time and O(n) space."></label>
+          </div>
+          <div class="form-grid-2">
+            <label>Test 2 Input <input id="t2In" placeholder="python code"></label>
+            <label>Test 2 Expected Output <input id="t2Out" placeholder="code python"></label>
+          </div>
+          <button type="submit" class="btn btn-primary">Save Problem to SQLite Database</button>
+        </form>
+      </article>
+    </section>
+
+    <section id="model" class="section">
+      <div class="section-heading">
+        <div><h2>AI model & feature explainability</h2><p class="muted">Random Forest Classifier trained on real SQLite submissions.</p></div>
+        <div class="btn-group">
+          <a class="btn btn-secondary" href="/api/export-dataset.csv" download>⬇ Export Dataset (CSV)</a>
+          <button id="retrainButton" class="btn btn-secondary" type="button">Retrain model on DB</button>
+        </div>
+      </div>
+      <div class="chart-grid">
+        <article class="panel model-panel">
+          <div class="model-symbol">✧</div>
+          <div class="model-content">
+            <h3>Random Forest Classifier</h3>
+            <p>Extracts 10 numerical AST, runtime, and code-quality features from real student and benchmark submissions stored in <code>data/codeskill.db</code>.</p>
+            <div class="model-meta">
+              <div><small>Holdout accuracy</small><strong id="modelAccuracy">Loading…</strong></div>
+              <div><small>DB submissions</small><strong id="dbRecordCount">—</strong></div>
+              <div><small>DB problems</small><strong id="dbProblemCount">—</strong></div>
+              <div><small>Features</small><strong>10</strong></div>
+            </div>
+            <p id="modelNote" class="notice"></p>
+          </div>
+        </article>
+        <article class="panel">
+          <div class="panel-heading"><div><h3>Feature importance (%)</h3><p class="muted">Gini importance driving skill predictions</p></div><span class="pill">Explainable AI</span></div>
+          <div class="chart-wrap"><canvas id="importanceChart"></canvas></div>
+        </article>
+      </div>
+    </section>
+
+    <footer>CodeSkill AI · McCabe Complexity · Guided Hints · Integrity Telemetry · Explainable Random Forest</footer>
+  </main>
+
+  <div id="diffModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="result-top">
+        <div><p class="eyebrow">SUBMISSION REPLAY & DIFF</p><h2 id="diffModalTitle">Submission</h2></div>
+        <button id="closeDiffModal" class="btn btn-secondary" type="button">✕ Close</button>
+      </div>
+      <p id="diffModalMeta" class="muted" style="margin:8px 0 14px"></p>
+      <div class="form-grid-2">
+        <div>
+          <h4 style="margin-bottom:6px">Your Submitted Code</h4>
+          <pre class="solution-code"><code id="diffStudentCode"></code></pre>
+        </div>
+        <div>
+          <h4 style="margin-bottom:6px">Reference Solution</h4>
+          <pre class="solution-code"><code id="diffRefCode"></code></pre>
+        </div>
+      </div>
+      <p id="diffModalExp" class="muted" style="margin-top:10px"></p>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>
